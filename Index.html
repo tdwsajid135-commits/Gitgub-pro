@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JB TREDING VIP</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+        :root {
+            --bg-main: #f4f7fa;
+            --surface-card: #ffffff;
+            --surface-subtle: #f8fafc;
+            --accent-blue: #0284c7;
+            --accent-blue-hover: #0369a1;
+            --accent-blue-light: rgba(2, 132, 199, 0.08);
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --status-win: #16a34a;
+            --status-loss: #dc2626;
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 20px 30px -10px rgba(15, 23, 42, 0.12);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+            touch-action: none;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Setup Overlay */
+        #setup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 20000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .setup-box {
+            background: var(--surface-card);
+            padding: 40px 32px;
+            border-radius: 20px;
+            text-align: center;
+            width: 85%;
+            max-width: 350px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .brand-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            text-align: center;
+            border-radius: 12px;
+            outline: none;
+            font-size: 15px;
+            font-weight: 600;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--accent-blue);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15);
+        }
+
+        .btn-tg {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 10px;
+            background: var(--accent-blue);
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            border-radius: 12px;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+        }
+
+        .btn-tg.secondary {
+            background: var(--surface-subtle);
+            box-shadow: none;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Floating Draggable Dashboard */
+        #top-dashboard {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 320px;
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            z-index: 10000;
+            padding: 16px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: move;
+        }
+
+        .dash-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 8px;
+            box-sizing: border-box;
+        }
+
+        .stat-card {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 800;
+            display: block;
+            margin-top: 4px;
+            color: var(--text-main);
+        }
+
+        .timer-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 8px;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+        }
+
+        .action-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-pill {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-pill-blue {
+            background: var(--accent-blue-light);
+            color: var(--accent-blue);
+            border-color: rgba(2, 132, 199, 0.2);
+        }
+
+        .btn-pill-dark {
+            background: #ffffff;
+            color: var(--text-main);
+        }
+
+        /* Floating Draggable Toggle Button */
+        #pull-tab {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--surface-card);
+            border: 2px solid var(--accent-blue);
+            color: var(--accent-blue);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: move;
+            z-index: 15000;
+            box-shadow: var(--shadow-md);
+            font-size: 11px;
+            font-weight: 800;
+            user-select: none;
+            touch-action: none;
+        }
+
+        /* Fullscreen Alert */
+        #fullscreen-alert {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.3);
+            z-index: 30000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .alert-card {
+            background: var(--surface-card);
+            padding: 36px 48px;
+            border-radius: 24px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .alert-status {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+
+        /* History Modal */
+        #history-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 380px;
+            background: var(--surface-card);
+            z-index: 25000;
+            display: none;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hist-header {
+            background: var(--surface-subtle);
+            padding: 16px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        #hist-body {
+            max-height: 45vh;
+            overflow-y: auto;
+        }
+
+        .hist-row {
+            display: flex;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .screen { display: none; }
+        .active-screen { display: block; }
+    </style>
+</head>
+<body>
+
+    <iframe src="https://1bdwin24.com/register?inviteCode=BTMCSAN&from=web"></iframe>
+
+    <div id="setup-overlay">
+        <div class="setup-box screen active-screen" id="login-screen">
+            <div class="brand-title">JB TREDING</div>
+            <div class="brand-subtitle">VIP Terminal Authorization</div>
+            <input type="text" id="pass" placeholder="Enter Key">
+            <button class="btn-tg" id="loginBtn">Authorize Access</button>
+        </div>
+
+        <div class="setup-box screen" id="server-screen">
+            <div class="brand-title">SELECT MARKET</div>
+            <div class="brand-subtitle">Choose market time</div>
+            <button class="btn-tg" onclick="selectServer('1M')">Win Go 1 Min</button>
+            <button class="btn-tg secondary" onclick="selectServer('30S')">Win Go 30 Sec</button>
+        </div>
+    </div>
+
+    <!-- Moveable Dashboard -->
+    <div id="top-dashboard">
+        <div class="dash-header" id="dash-drag">
+            <span id="srv-title" style="color: var(--accent-blue); font-weight: 800;">JB TREDING</span>
+            <span id="id-txt" style="background: var(--surface-subtle); border: 1px solid var(--border-color); padding: 2px 8px; border-radius: 6px;">PERIOD: ----</span>
+        </div>
+        
+        <div class="dash-content">
+            <div class="stat-card">
+                <span class="stat-label">Size</span>
+                <span class="stat-value" id="res-bs">--</span>
+            </div>
+            
+            <div class="timer-circle" id="time-txt">00</div>
+            
+            <div class="stat-card">
+                <span class="stat-label">Number</span>
+                <span class="stat-value" id="res-num">-</span>
+            </div>
+        </div>
+
+        <div class="action-row">
+            <button class="btn-pill btn-pill-dark" onclick="toggleHistory()">Stats</button>
+            <button class="btn-pill btn-pill-blue" onclick="hideDashboard()">Hide</button>
+        </div>
+    </div>
+
+    <!-- Free Moveable Tab Button -->
+    <div id="pull-tab">OPEN</div>
+
+    <div id="fullscreen-alert">
+        <div class="alert-card">
+            <div class="alert-status" id="alert-status-text">WIN</div>
+            <div style="color: var(--text-muted); font-weight: 700; font-size: 13px;" id="alert-sub-text">Signal Matched</div>
+        </div>
+    </div>
+
+    <div id="history-modal">
+        <div class="hist-header">Recent Signals</div>
+        <div id="hist-body"></div>
+        <button class="btn-tg" style="border-radius: 0; margin-bottom: 0; padding: 16px;" onclick="toggleHistory()">CLOSE</button>
+    </div>
+
+    <script>
+        let apiURL = "", isRunning = false, currentPrediction = null, lastProcessedID = "";
+        let activeServer = '1M';
+
+        function verifyLogin() {
+            const keyInput = document.getElementById('pass').value.trim();
+            if (keyInput.length > 0) {
+                showServerSelection();
+            } else {
+                alert("Please enter a valid key");
+            }
+        }
+
+        function showServerSelection() {
+            document.getElementById('login-screen').classList.remove('active-screen');
+            document.getElementById('server-screen').classList.add('active-screen');
+        }
+
+        document.getElementById('loginBtn').addEventListener('click', verifyLogin);
+
+        function selectServer(type) {
+            activeServer = type;
+            apiURL = type === '1M' ? "https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json?pageNo=1&pageSize=20" 
+                                   : "https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json?pageNo=1&pageSize=20";
+            document.getElementById('setup-overlay').style.display = 'none';
+            document.getElementById('top-dashboard').style.display = 'flex';
+            isRunning = true;
+            startEngine();
+        }
+
+        async function analyzeTrendLogic() {
+            try {
+                const r = await fetch(apiURL);
+                const d = await r.json();
+                const list = d.data.list;
+
+                const targetID = (BigInt(list[0].issueNumber) + 1n).toString();
+                if (currentPrediction && currentPrediction.id === targetID) return;
+
+                const lastNum = parseInt(list[0].number);
+                currentPrediction = {
+                    id: targetID,
+                    size: lastNum >= 5 ? "SMALL" : "BIG", 
+                    num: (lastNum + 3) % 10
+                };
+
+                document.getElementById('id-txt').innerText = "PERIOD: " + targetID.slice(-4);
+                document.getElementById('res-bs').innerText = currentPrediction.size;
+                document.getElementById('res-num').innerText = currentPrediction.num;
+            } catch (e) {}
+        }
+
+        async function checkWinStatus() {
+            try {
+                const r = await fetch(apiURL);
+                const d = await r.json();
+                const top = d.data.list[0];
+
+                if (top.issueNumber !== lastProcessedID && currentPrediction && currentPrediction.id === top.issueNumber) {
+                    const actBS = parseInt(top.number) >= 5 ? "BIG" : "SMALL";
+                    const isWin = (currentPrediction.size === actBS);
+                    
+                    const fullAlert = document.getElementById('fullscreen-alert');
+                    document.getElementById('alert-status-text').innerText = isWin ? "WIN" : "LOSS";
+                    document.getElementById('alert-status-text').style.color = isWin ? "var(--status-win)" : "var(--status-loss)";
+                    
+                    fullAlert.style.display = 'flex';
+                    setTimeout(() => fullAlert.style.display = 'none', 2000);
+
+                    const body = document.getElementById('hist-body');
+                    body.innerHTML = `<div class="hist-row">
+                        <div>#${top.issueNumber.slice(-4)} | ${currentPrediction.size}</div>
+                        <div style="color:${isWin ? 'var(--status-win)' : 'var(--status-loss)'}">${isWin ? 'SUCCESS' : 'FAILED'}</div>
+                    </div>` + body.innerHTML;
+
+                    lastProcessedID = top.issueNumber;
+                }
+            } catch(e){}
+        }
+
+        function startEngine() {
+            setInterval(async () => {
+                if(!isRunning) return;
+                
+                const now = new Date();
+                const rem = (activeServer === '1M') ? (60 - now.getSeconds()) : (30 - (now.getSeconds() % 30));
+                
+                document.getElementById('time-txt').innerText = rem;
+
+                if(rem > 2) {
+                    await checkWinStatus();
+                    await analyzeTrendLogic();
+                }
+            }, 1000);
+        }
+
+        function hideDashboard() {
+            document.getElementById('top-dashboard').style.display = 'none';
+            document.getElementById('pull-tab').style.display = 'flex';
+        }
+
+        function showDashboard() {
+            document.getElementById('pull-tab').style.display = 'none';
+            document.getElementById('top-dashboard').style.display = 'flex';
+        }
+
+        function toggleHistory() {
+            const h = document.getElementById('history-modal');
+            h.style.display = (h.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // Make element draggable across touch and mouse
+        function makeDraggable(element, handle) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            const dragTarget = handle || element;
+
+            dragTarget.onmousedown = dragMouseDown;
+            dragTarget.ontouchstart = dragTouchStart;
+
+            function dragMouseDown(e) {
+                e.preventDefault();
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            }
+
+            function elementDrag(e) {
+                e.preventDefault();
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                element.style.top = (element.offsetTop - pos2) + "px";
+                element.style.left = (element.offsetLeft - pos1) + "px";
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+
+            function dragTouchStart(e) {
+                const touch = e.touches[0];
+                pos3 = touch.clientX;
+                pos4 = touch.clientY;
+                document.ontouchend = closeTouchDrag;
+                document.ontouchmove = touchDrag;
+            }
+
+            function touchDrag(e) {
+                const touch = e.touches[0];
+                pos1 = pos3 - touch.clientX;
+                pos2 = pos4 - touch.clientY;
+                pos3 = touch.clientX;
+                pos4 = touch.clientY;
+                element.style.top = (element.offsetTop - pos2) + "px";
+                element.style.left = (element.offsetLeft - pos1) + "px";
+            }
+
+            function closeTouchDrag() {
+                document.ontouchend = null;
+                document.ontouchmove = null;
+            }
+        }
+
+        // Initialize drag features
+        const tab = document.getElementById("pull-tab");
+        const dash = document.getElementById("top-dashboard");
+        const dashHeader = document.getElementById("dash-drag");
+
+        makeDraggable(tab);
+        makeDraggable(dash, dashHeader);
+
+        tab.addEventListener('click', (e) => {
+            showDashboard();
+        });
+    </script>
+</body>
+</html>
